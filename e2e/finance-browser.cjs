@@ -299,7 +299,7 @@ test('offline browser backup includes both stores and passes independent checksu
   const event=page.waitForEvent('download');
   await page.evaluate(()=>document.getElementById('exportVerifiedBackup').click());
   const download=await event;
-  assert.match(download.suggestedFilename(),/^arbat-finance-complete-/);
+  assert.match(download.suggestedFilename(),/^arbat-os-complete-/);
   const backup=JSON.parse(await fs.readFile(await download.path(),'utf8'));
   const restored=verifyBackup(backup);
   assert.deepEqual(restored.finance,normalized.finance);
