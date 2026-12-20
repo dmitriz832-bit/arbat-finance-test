@@ -28,8 +28,9 @@
   const overlay=document.createElement('div');overlay.id='ab-profile-overlay';
   overlay.innerHTML='<section id="ab-profile-window" role="dialog" aria-modal="true" aria-labelledby="ab-profile-heading"><button id="ab-profile-close">Закрыть ✕</button><h2 id="ab-profile-heading">Личный кабинет</h2><p id="ab-profile-subtitle"></p><div id="ab-profile-tabs"></div><div id="ab-profile-content">Загрузка…</div></section>';
   document.body.append(overlay);
-  document.getElementById('ab-profile-close').onclick=()=>overlay.classList.remove('open');
-  overlay.addEventListener('click',event=>{if(event.target===overlay)overlay.classList.remove('open')});
+  const closeProfile=()=>{if(!document.body.classList.contains('ab-profile-only'))overlay.classList.remove('open')};
+  document.getElementById('ab-profile-close').onclick=closeProfile;
+  overlay.addEventListener('click',event=>{if(event.target===overlay)closeProfile()});
   const logoutArea=document.createElement('div');logoutArea.id='ab-profile-logout-area';logoutArea.style.cssText='margin-top:18px;border-top:1px solid #e4e9ef;padding-top:15px;display:flex;justify-content:flex-end';
   document.getElementById('ab-profile-window').append(logoutArea);
 
@@ -130,5 +131,9 @@
       account.querySelector('span').textContent=value?.full_name||'Мой профиль';
       account.hidden=!value;
     }
-    identity=value;window.abIdentity=value;button.hidden=false;const logout=document.getElementById('ab-logout');if(logout&&logout.parentNode!==logoutArea)logoutArea.append(logout)};
+    identity=value;window.abIdentity=value;button.hidden=false;const logout=document.getElementById('ab-logout');if(logout&&logout.parentNode!==logoutArea)logoutArea.append(logout);
+    // A cached sign-in can finish before the final presentation script loads.
+    const desk=()=>{if(identity===value)window.arbatDeskReady?.(value,params=>request('rpc/arbat_inbox',params))};
+    if(window.arbatDeskReady)desk();else window.addEventListener('arbat:desk-loaded',desk,{once:true});
+  };
 })();
