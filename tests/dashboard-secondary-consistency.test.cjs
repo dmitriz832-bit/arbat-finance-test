@@ -25,7 +25,16 @@ test('executive result discloses legacy documents without explicit VAT',()=>{
  assert.match(dashboard,/label='НДС требует сверки'/);
 });
 test('negative net cash flow is plotted below zero baseline',()=>{
- assert.match(dashboard,/netY=zero-net\/maximum\*half/);
+ const {axis}=require('../app/trends.js');
+ for(const amounts of [[-10025,20025,30050],[-1,0],[-100,-1],[0,0],[1,2],[-185000,14150000]]){
+   const {y,ticks}=axis(amounts,14,165);
+   assert.ok(ticks.includes(0));
+   for(const amount of amounts){
+     assert.ok(Number.isFinite(y(amount))&&y(amount)>=14&&y(amount)<=165);
+     if(amount<0)assert.ok(y(amount)>y(0));
+     if(amount>0)assert.ok(y(amount)<y(0));
+   }
+ }
  assert.doesNotMatch(dashboard,/Math\.max\(0,net\)/);
 });
 test('executive spending is based on actual categorized accrual ledger, not projects only',()=>{

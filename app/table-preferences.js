@@ -86,11 +86,22 @@
   const selected=criteria(state),rows=dataRows(table);for(const row of rows)row.classList.toggle('tp-filtered-out',[...selected].some(([id,c])=>{const column=state.columns.find(x=>x.id===id);return column&&!matches(text(row.cells[column.index]||document.createElement('td')),c)}));
   for(const body of table.tBodies){const heading=body.querySelector('.warehouse-project-heading');if(heading)heading.classList.toggle('tp-filtered-out',!!selected.size&&![...body.rows].some(row=>!row.querySelector('[colspan]')&&!row.classList.contains('tp-filtered-out')&&!row.hidden))}
   for(const row of table.rows)for(const cell of row.cells){const column=state.columns[cell.cellIndex];cell.classList.toggle('tp-filter-column',cell.colSpan===1&&!!column&&selected.has(column.id));}
+  // The money journal opts into a projection of matching source IDs, not cell values.
+  const journal=table.closest('#cashTable');
+  if(journal){
+    const labels=[...selected].map(([id,c])=>(state.columns.find(x=>x.id===id)?.label||'Столбец')+' '+criterionLabel(c));
+    const excluded=selected.size?rows.filter(row=>row.classList.contains('tp-filtered-out')).map(row=>row.dataset.arbatId).filter(Boolean):[];
+    const key=JSON.stringify([labels,excluded]);
+    if(state.journalSignature!==key){
+      state.journalSignature=key;
+      journal.dispatchEvent(new CustomEvent('arbat:journal-filter',{detail:{labels,excluded}}));
+    }
+  }
   const status=state.filterStatus;if(!status)return;status.replaceChildren();status.hidden=!selected.size;if(!selected.size)return;
   const summary=document.createElement('strong');summary.textContent='Фильтры столбцов: '+selected.size+' · Показано '+rows.filter(row=>!row.classList.contains('tp-filtered-out')&&!row.hidden&&row.style.display!=='none').length+' из '+rows.length;status.append(summary);
   for(const [id,c] of selected){const column=state.columns.find(x=>x.id===id);if(!column)continue;const chip=document.createElement('button');chip.type='button';chip.className='tp-filter-chip';chip.textContent=column.label+': '+criterionLabel(c)+' ×';chip.setAttribute('aria-label','Убрать фильтр: '+column.label);chip.onclick=()=>{selected.delete(id);applyFilters(table,state)};status.append(chip)}
   const reset=document.createElement('button');reset.type='button';reset.textContent='Сбросить фильтры столбцов';reset.onclick=()=>{filters.delete(state.key);applyFilters(table,state)};status.append(reset);
-  const note=document.createElement('small');note.textContent='Отбор меняет только видимые строки; суммы исходной таблицы не пересчитываются.';status.append(note)
+  const note=document.createElement('small');note.textContent=journal?'График и суммы учитывают этот отбор.':'Фильтры столбцов меняют видимые строки. Итоги таблицы сохраняются.';status.append(note)
  }
  function filterFields(table,state,column,container){
   container.replaceChildren();const type=kind(table,column),saved=criteria(state).get(column.id)||{};
@@ -122,9 +133,13 @@
    const toolbar=document.createElement('div');toolbar.className='tp-toolbar';const button=document.createElement('button');button.type='button';button.className='tp-settings';button.textContent='⋯';button.setAttribute('aria-label','Настройка таблицы');button.setAttribute('aria-haspopup','dialog');button.onclick=()=>{opener=button;active={table,state};renderDialog();dialog.showModal()};const filterButton=document.createElement('button');filterButton.type='button';filterButton.className='tp-filters';filterButton.innerHTML=funnel+'<span>Фильтры столбцов</span>';filterButton.setAttribute('aria-haspopup','dialog');filterButton.onclick=()=>openFilter(table,state,null,filterButton);const status=document.createElement('div');status.className='tp-filter-status';status.setAttribute('role','status');status.hidden=true;toolbar.append(status,filterButton,button);viewport.before(toolbar);state.toolbar=toolbar;state.filterStatus=status;
   }apply(table,state);applyFilters(table,state);
  }}
+ document.getElementById('cashTable')?.addEventListener('arbat:clear-journal-filter',event=>{
+  const table=event.currentTarget.querySelector('table'),state=states.get(table);
+  if(state){filters.delete(state.key);applyFilters(table,state)}
+ });
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(enhance)};
  // Only child mutations: our classes/styles never create an observer feedback loop.
- new MutationObserver(records=>{if(records.some(r=>!dialog.contains(r.target)&&!filterDialog.contains(r.target)&&!r.target.closest?.('.tp-toolbar')))schedule()}).observe(document.body,{childList:true,subtree:true});
+ new MutationObserver(records=>{if(records.some(r=>!dialog.contains(r.target)&&!filterDialog.contains(r.target)&&!r.target.closest?.('.tp-toolbar,.os-timeline,.os-trend-foot,.ft-chart-tooltip')))schedule()}).observe(document.body,{childList:true,subtree:true});
  const externalFilterChanged=event=>{if(!event.target.closest('form,dialog,.ui-sheet,.modal-backdrop'))schedule()};document.addEventListener('input',externalFilterChanged);document.addEventListener('change',externalFilterChanged);
  window.addEventListener('arbat:identity',event=>{identity=event.detail||window.abIdentity;filters.clear();filterDialog.close();load();schedule()});schedule();
 })();

@@ -7,24 +7,30 @@
  const title=$('title'),org=$('orgFilter').closest('label');
  const heading=document.createElement('div');heading.className='ui-page-heading';title.before(heading);heading.append(title,org);
  const sheet=document.createElement('div');sheet.className='ui-sheet-overlay';sheet.hidden=true;
- sheet.innerHTML='<div class="ui-sheet" role="dialog" aria-modal="true" aria-labelledby="ui-sheet-title" tabindex="-1"><header class="ui-sheet-header"><h2 id="ui-sheet-title"></h2><button type="button" class="ui-sheet-close" data-sheet-close aria-label="Закрыть">×</button></header><div class="ui-sheet-body"></div><footer class="ui-sheet-footer"><button type="button" data-sheet-cancel>Отмена</button><button type="button" class="primary" data-sheet-save>Сохранить</button></footer><div class="ui-discard" hidden><p>Закрыть без сохранения изменений?</p><button type="button" data-sheet-stay>Продолжить ввод</button><button type="button" class="danger" data-sheet-discard>Не сохранять</button></div></div>';
+ sheet.innerHTML='<div class="ui-sheet" role="dialog" aria-modal="true" aria-labelledby="ui-sheet-title" tabindex="-1"><header class="ui-sheet-header"><h2 id="ui-sheet-title"></h2><button type="button" class="ui-sheet-close" data-sheet-close aria-label="Закрыть">×</button></header><div class="ui-sheet-body"></div><footer class="ui-sheet-footer"><button type="button" data-sheet-cancel>Отмена</button><button type="button" class="primary" data-sheet-save>Сохранить</button></footer><div class="ui-discard" role="group" aria-labelledby="ui-discard-question" hidden><p id="ui-discard-question">Закрыть без сохранения изменений?</p><button type="button" data-sheet-stay>Продолжить ввод</button><button type="button" class="danger" data-sheet-discard>Не сохранять</button></div></div>';
  document.body.append(sheet);
  const sheetBody=sheet.querySelector('.ui-sheet-body'),save=sheet.querySelector('[data-sheet-save]'),discard=sheet.querySelector('.ui-discard'),submissions=new WeakMap();let active=null;
  window.arbatDocumentSession=form=>active?.form===form?active:null;
  const values=form=>form?[...form.elements].filter(e=>e.name||e.id).map(e=>[e.name||e.id,e.type,e.checked,e.multiple?[...e.selectedOptions].map(o=>o.value):e.value]):[];
  const restore=(form,snapshot)=>{const assign=()=>{for(const [name,type,checked,value] of snapshot){const el=form.elements.namedItem(name)||$(name);if(!el)continue;if(type==='checkbox'||type==='radio')el.checked=checked;else if(el.multiple){for(const option of el.options)option.selected=value.includes(option.value)}else if(type!=='file')el.value=value;}};assign();for(const el of form.querySelectorAll('select'))el.dispatchEvent(new Event('change',{bubbles:true}));assign();};
- function close(rollback=false){if(!active)return;const state=active;active=null;if(rollback&&state.form)restore(state.form,state.snapshot);state.anchor.replaceWith(state.node);state.node.classList.remove('ui-sheet-content');state.node.classList.add('ui-form-source');sheet.hidden=true;discard.hidden=true;document.body.classList.remove('ui-sheet-open');state.trigger?.focus({preventScroll:true});}
- function cancel(){if(!active)return;if(active.form&&JSON.stringify(values(active.form))!==JSON.stringify(active.snapshot)){discard.hidden=false;sheet.querySelector('[data-sheet-stay]').focus();}else close(true);}
+ function close(rollback=false){if(!active)return;const state=active;active=null;if(rollback&&state.form)restore(state.form,state.snapshot);window.ArbatFintabloUI?.clearValidation?.(state.form);state.anchor.replaceWith(state.node);state.node.classList.remove('ui-sheet-content');state.node.classList.add('ui-form-source');sheet.hidden=true;confirmDiscard(false);document.body.classList.remove('ui-sheet-open');state.trigger?.focus({preventScroll:true});}
+ function confirmDiscard(show) {
+  discard.hidden=!show;
+  sheetBody.inert=show;
+  sheet.querySelector('.ui-sheet-header').inert=show;
+  sheet.querySelector('.ui-sheet-footer').hidden=show;
+ }
+ function cancel(){if(!active)return;if(active.form&&JSON.stringify(values(active.form))!==JSON.stringify(active.snapshot)){confirmDiscard(true);sheet.querySelector('[data-sheet-stay]').focus();}else close(true);}
  sheet.querySelector('[data-sheet-cancel]').onclick=cancel;
  sheet.querySelector('[data-sheet-close]').onclick=cancel;
- sheet.querySelector('[data-sheet-stay]').onclick=()=>{discard.hidden=true;sheet.querySelector('[data-sheet-cancel]').focus()};
+ sheet.querySelector('[data-sheet-stay]').onclick=()=>{confirmDiscard(false);sheet.querySelector('[data-sheet-cancel]').focus()};
  sheet.querySelector('[data-sheet-discard]').onclick=()=>close(true);
  sheet.addEventListener('click',e=>{if(e.target===sheet)cancel()});
  function open(node,name,trigger,form=node.matches('form')?node:null){
   if(active)return;const date=form?.querySelector('input[type=date][name=date]');if(date&&!date.value){const now=new Date();date.value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');}const anchor=document.createComment('document source');node.before(anchor);active={node,form,anchor,trigger,snapshot:values(form)};
   node.classList.remove('ui-form-source');node.classList.add('ui-sheet-content');sheetBody.append(node);
   $('ui-sheet-title').textContent=name;save.textContent=form?'Сохранить':'Готово';save.onclick=()=>{if(!active)return;if(!form){close();return}const submit=form.querySelector('button[type=submit],button:not([type])');form.requestSubmit(submit||undefined)};
-  sheet.hidden=false;discard.hidden=true;document.body.classList.add('ui-sheet-open');sheetBody.scrollTop=0;
+  sheet.hidden=false;confirmDiscard(false);document.body.classList.add('ui-sheet-open');sheetBody.scrollTop=0;
   const opened=active;requestAnimationFrame(()=>{if(active!==opened||sheet.hidden||sheet.contains(document.activeElement))return;sheet.querySelector('.ui-sheet').focus({preventScroll:true});});
  }
  const legacySelector='.modal-backdrop.open,.whdialog.open,.cw-overlay,.arbat-delete-alert,#ab-profile-overlay.open';
@@ -35,8 +41,8 @@
   if(e.key==='Escape'&&document.querySelector('.smart-combobox-list[data-open="1"]'))return;
   const legacy=topLegacy();if(legacy){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();const b=[...legacy.querySelectorAll('[id$=Cancel],[id$=Close],.modal-head button,#ab-profile-close,#appNoticeOk')].find(n=>n.getClientRects().length);b?.click();}else if(e.key==='Tab')trap(e,legacy);return;}
   if(!active)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();return}
-  if(e.key==='Tab')trap(e,sheet);
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(discard.hidden)cancel();else sheet.querySelector('[data-sheet-stay]').click();return}
+  if(e.key==='Tab')trap(e,discard.hidden?sheet:discard);
  },true);
  document.addEventListener('submit',e=>{if(!active||e.target!==active.form)return;const state=active,keys=['arbat-finance-demo-live','arbat-warehouse-v1'],before=keys.map(k=>localStorage.getItem(k));submissions.set(e.target,{state,keys,before});queueMicrotask(()=>{if(active===state&&before.some((v,i)=>v!==localStorage.getItem(keys[i])))close();});},true);
  window.addEventListener('arbat:document-saved',e=>{const submitted=submissions.get(e.detail?.form);if(submitted&&active===submitted.state&&submitted.before.some((v,i)=>v!==localStorage.getItem(submitted.keys[i])))close();});

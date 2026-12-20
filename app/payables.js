@@ -12,7 +12,7 @@
  async function close(){if(dirty()&&!await window.ArbatPopup.confirm('Закрыть без сохранения введённых условий или суммы оплаты?'))return;dialog.close();returnFocus?.focus?.()}
  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
  function shell(title,body){dialog.innerHTML='<header><h2 id="payablesTitle">'+h(title)+'</h2><button type="button" data-pay-close aria-label="Закрыть">Закрыть</button></header><div class="pay-body">'+body+'</div><p class="pay-error" role="alert"></p>';dialog.querySelector('[data-pay-close]').onclick=close;clean()}
- function show(key=null){if(!dialog.open){if(!key){filter='open';query=''}returnFocus=document.activeElement;dialog.showModal()}selected=key;draw()}
+ function show(key=null){if(!dialog.open){if(!key){filter='open';query=''}returnFocus=document.activeElement;dialog.showModal()}selected=key;draw();dialog.querySelector('[data-pay-close]')?.focus({preventScroll:true})}
  function error(err){dialog.querySelector('.pay-error').textContent=err.message||String(err)}
  function retainReference(select,value,label){if(value&&![...select.options].some(o=>o.value===value)){const option=document.createElement('option');option.value=value;option.textContent=label+' · недоступен в справочнике';select.append(option);const notice=document.createElement('small');notice.textContent='Сохранена прежняя связь: '+label+'. Для изменения выберите актуальную запись.';select.closest('label').append(notice)}select.value=value||''}
  function draw(){selected?detail():registry();clean()}

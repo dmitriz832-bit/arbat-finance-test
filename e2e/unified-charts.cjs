@@ -24,6 +24,14 @@ test('charts keep source totals, signed values and readable tooltips at phone, t
   const baseline=await page.locator('#dashboardCashFlow .axis').getAttribute('y1'),dot=await selected.locator('.net-dot').getAttribute('cy');assert.ok(+dot>+baseline,'negative net flow is below the zero line');
   const tooltip=page.locator('.ft-chart-tooltip:not([hidden])');await selected.hover();await tooltip.waitFor();assert.match(await tooltip.innerText(),/-100,25/);await page.mouse.move(0,0);assert.equal(await tooltip.count(),0);
   await selected.focus();await tooltip.waitFor();assert.match(await tooltip.innerText(),/200,25/);assert.match(await tooltip.innerText(),/300,5/);assert.match(await tooltip.innerText(),/-100,25/);
+  const inspect=page.locator('#dashboardCashFlow .os-inspect');
+  const currentMonth=await inspect.getAttribute('data-ux-month');
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await months.nth(4).evaluate(el=>el===document.activeElement && el.classList.contains('picked')),true);
+  assert.notEqual(await inspect.getAttribute('data-ux-month'),currentMonth,'the source action follows the active point');
+  assert.equal(await months.nth(4).locator('.os-time').isVisible(),true,'the active month is always labelled');
+  await page.keyboard.press('End');
+  assert.equal(await inspect.getAttribute('data-ux-month'),currentMonth);
   const description=await selected.getAttribute('aria-describedby');assert.ok(description&&await page.locator('#'+description).isVisible(),'the focused chart value describes its tooltip');await page.keyboard.press('Escape');assert.equal(await tooltip.count(),0);
   await selected.tap();await tooltip.waitFor();const bounds=await tooltip.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,'touch tooltip fits the screen');await page.locator('#dashboardOwnerTitle').tap();assert.equal(await tooltip.count(),0);
   assert.equal(await page.locator('.ft-sales-row').count(),2);assert.equal(await page.locator('.ft-sales-row').last().locator('i b').evaluate(el=>el.style.width),'0%','zero-value stages have no decorative fill');await page.locator('.ft-sales-row').first().focus();await tooltip.waitFor();assert.match(await tooltip.innerText(),/999,99/);await page.keyboard.press('Enter');assert.equal(await page.locator('#deals').evaluate(el=>el.classList.contains('active')),true,'sales chart keeps the source route keyboard accessible');await page.evaluate(()=>window.arbatNavigate('overview'));

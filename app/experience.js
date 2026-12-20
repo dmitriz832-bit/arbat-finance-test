@@ -86,7 +86,7 @@
  const detail=document.createElement('article');detail.id='uxDetail';detail.className='ux-detail';detail.hidden=true;detail.innerHTML='<button type="button" id="uxDetailBack">← Назад</button><h2 id="uxDetailTitle" tabindex="-1"></h2><p id="uxDetailScope" class="ux-help"></p><div id="uxDetailBody"></div>';overview.append(detail);
  let detailState=null,origin=null;
  const route=()=>sessionStorage.getItem('arbat-last-route')||document.querySelector('main > section.active')?.id||'overview';
- function showDetail(kind,value,trigger){if(!detailState){origin={route:route(),scroll:window.scrollY,trigger:trigger||document.activeElement};if(origin.route!=='overview')window.arbatNavigate('overview')}detailState={kind,value};visuals.hidden=true;detail.hidden=false;refreshDetail();$('uxDetailTitle').focus({preventScroll:true});window.scrollTo(0,0)}
+ function showDetail(kind,value,trigger){if(!detailState){origin={route:route(),scroll:window.scrollY,trigger:trigger||document.activeElement};if(origin.route!=='overview')window.arbatNavigate('overview')}detailState={kind,value,month:trigger?.dataset.uxMonth,cutoff:trigger?.dataset.uxCutoff};visuals.hidden=true;detail.hidden=false;refreshDetail();$('uxDetailTitle').focus({preventScroll:true});window.scrollTo(0,0)}
  $('uxDetailBack').onclick=()=>{const saved=origin;detailState=null;origin=null;detail.hidden=true;visuals.hidden=false;if(saved?.route&&saved.route!=='overview')window.arbatNavigate(saved.route);requestAnimationFrame(()=>{window.scrollTo(0,saved?.scroll||0);saved?.trigger?.isConnected&&saved.trigger.focus({preventScroll:true})})};
  const sourceButton=row=>row.collection&&row.id?'<button type="button" class="ux-text-link" data-ux-source="'+esc(row.collection)+'" data-ux-id="'+esc(row.id)+'">'+esc(row.source?.document||row.source?.name||row.label||'Открыть документ')+'</button>':'<strong>'+esc(row.label||'Расчётная строка')+'</strong>';
  function sourceRows(rows){return rows.length?'<div class="ux-source-list">'+rows.map(row=>'<div class="ux-source-row"><div>'+sourceButton(row)+'<small>'+esc([row.date,row.label,row.source?.org].filter(Boolean).join(' · '))+'</small><p>'+esc(row.explanation||row.source?.note||row.source?.payee||'')+'</p></div><strong class="'+(row.amount<0n?'dashboard-negative':'')+'">'+rub(row.amount)+'</strong></div>').join('')+'</div>':'<div class="ux-empty">За выбранный период записей нет. Измените период или добавьте документ в соответствующем разделе.</div>'}
@@ -98,8 +98,18 @@
   const data=kind==='tax'?{taxes:window.arbatTaxSnapshot()}:window.arbatDashboardSnapshot();let title='',scope='',body='';
   if(kind==='metric'){
    title=({taxPnl:'Налог на доход (прибыль) для ОПиУ',revenue:'Реализации без НДС',direct:'Признанные прямые затраты',production:'Общепроизводственные расходы',gross:'Валовый результат',ebitda:'EBITDA',result:'Управленческий результат',expenses:'Расходы по документам',cash:'Чистый денежный поток'})[value];
-   const rows=model.financialRows(data.financial,value,core),total=rows.reduce((v,x)=>v+x.amount,0n);scope=data.bounds.label+' · '+(data.org||'Весь бизнес');
-   body='<div class="ux-detail-summary"><strong>'+rub(total)+'</strong><p>Источник: документы выбранного периода. В результате расходы показаны со знаком минус, доходы — плюс. Корректировка НЗП выделена отдельно.</p></div>'+sourceRows(rows);
+   let bounds=data.bounds,financial=data.financial;
+   if(detailState.month){
+     bounds=core.ownerPeriodBounds('month',detailState.month+'-01');
+     if(detailState.cutoff)bounds={...bounds,to:detailState.cutoff,label:bounds.from+' — '+detailState.cutoff};
+     let warehouse={};
+     try{warehouse=JSON.parse(localStorage.getItem('arbat-warehouse-v1')||'{}')}catch{}
+     financial=core.ownerPeriodSnapshot({...db,warehouse,fifo:window.arbatFifo?.(warehouse),wipAccounting:true},bounds,data.org);
+   }
+   const rows=model.financialRows(financial,value,core),total=rows.reduce((v,x)=>v+x.amount,0n);
+   scope=bounds.label+' · '+(data.org||'Весь бизнес');
+   const note=value==='cash'?'Поступления со знаком плюс, платежи со знаком минус. Переводы между своими счетами исключены.':'Доходы со знаком плюс, расходы со знаком минус. Корректировка НЗП выделена отдельно.';
+   body='<div class="ux-detail-summary"><strong>'+rub(total)+'</strong><p>'+note+'</p></div>'+sourceRows(rows);
   }else if(kind==='report'){
    const {label,column,year,reportKind,organization}=value;
    const cell=reportData({year,kind:reportKind,org:organization}).rows.find(row=>row[0].trim()===label)?.[column];

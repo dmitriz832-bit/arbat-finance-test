@@ -10,7 +10,20 @@
   const content=target?.dataset.chartTooltip;if(!content)return;
   if(current!==target){hide();current=target;description=target.getAttribute('aria-describedby')||''}
   if(!tooltip){tooltip=document.createElement('div');tooltip.id='ftChartTooltip';tooltip.className='ft-chart-tooltip';tooltip.setAttribute('role','tooltip');document.body.append(tooltip)}
-  const lines=content.split('\n');tooltip.replaceChildren(...lines.map((line,index)=>{const node=document.createElement(index?'span':'strong');node.textContent=line;return node}));
+  const colors=target.dataset.swatches?.split(' ')||[];
+  const lines=content.split('\n');
+  tooltip.classList.toggle('os-tip',!!colors.length);
+  tooltip.replaceChildren(...lines.map((line,i)=>{
+   const node=document.createElement(i?'span':'strong');
+   const pos=line.indexOf(': ');
+   if(colors[i-1]&&pos>=0){
+    node.dataset.hue=colors[i-1];
+    const value=document.createElement('b');
+    value.textContent=line.slice(pos+2);
+    node.append(line.slice(0,pos+2),value);
+   }else node.textContent=line;
+   return node;
+  }));
   tooltip.hidden=false;target.setAttribute('data-chart-active','');target.setAttribute('aria-describedby',[description,tooltip.id].filter(Boolean).join(' '));
   const anchor=target.getBoundingClientRect(),box=tooltip.getBoundingClientRect(),margin=12;
   const left=Math.min(Math.max(margin,anchor.left+anchor.width/2-box.width/2),Math.max(margin,innerWidth-box.width-margin));

@@ -19,6 +19,23 @@ test('DDS query reconciles exact filtered journal, chart groups and transfers wi
  assert.equal(view.rows[0],data.cash[1],'native edit source identity remains intact');assert.equal(JSON.stringify(data),before);
  assert.equal(model.snapshot(data,{...state,org:''}).totals.income,100030n);
 });
+test('column exclusions reconcile the cash chart, journal and totals, including zero matches and reset',()=>{
+ const data=fixture(), before=JSON.stringify(data);
+ const scope={...state,type:'in',walletId:'a',excludedIds:new Set(['in1'])};
+ const view=model.snapshot(data,scope);
+ assert.deepEqual(view.rows.map(row=>row._id),['in2']);
+ assert.deepEqual(view.totals,{income:20n,outgoing:0n,transfers:0n,net:20n});
+ assert.equal(view.groups.length,1);
+ assert.deepEqual(view.groups[0].totals,view.totals);
+ scope.excludedIds.add('in2');
+ const empty=model.snapshot(data,scope);
+ assert.deepEqual(empty.rows,[]);
+ assert.deepEqual(empty.groups,[]);
+ assert.equal(empty.totals.net,0n);
+ scope.excludedIds.clear();
+ assert.equal(model.snapshot(data,scope).totals.income,30n);
+ assert.equal(JSON.stringify(data),before);
+});
 test('type, text, article, destination wallet, party and project filters all select the same monetary sources',()=>{
  const data=fixture();
  for(const [filter,ids,values] of [

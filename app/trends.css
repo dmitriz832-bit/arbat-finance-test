@@ -1,0 +1,158 @@
+/* ARBAT OS · compare a period, then open its documents. */
+.os-trend {
+  --flow-ink:#17243a; --flow-rule:#dfe6f3; --flow-muted:#526683;
+  --flow-net:#204de1; --flow-in:#00846c; --flow-out:#c14e45;
+  width:100%; min-width:0; max-width:100%; font-variant-numeric:tabular-nums;
+}
+.os-trend [data-hue="net"]{--trace:var(--flow-net)}
+.os-trend [data-hue="in"]{--trace:var(--flow-in)}
+.os-trend [data-hue="out"]{--trace:var(--flow-out)}
+.os-trend [data-hue="plan"]{--trace:#7752c9}
+.os-timeline {overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;max-width:100%}
+.os-timeline svg.ft-cash-chart {display:block;max-width:none;overflow:visible}
+.os-trend svg.ft-cash-chart text,
+#overview .os-trend svg.ft-cash-chart text {font:500 11px/1.2 Inter,sans-serif!important;fill:var(--flow-muted);pointer-events:none}
+.os-trend svg .axis {stroke:#b9c9e6;stroke-width:1}
+.os-trend svg .grid,#overview .os-trend svg .grid {stroke:var(--flow-rule);stroke-dasharray:3 4;stroke-width:1}
+.os-trace {stroke:var(--trace);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.os-trace.main {stroke-width:3}
+.os-trace.dash {stroke-dasharray:6 5}
+.os-trend .ft-chart-point {cursor:pointer;outline:none}
+.os-trend .ft-chart-point .ft-chart-hit {fill:transparent;stroke:none;transition:fill .15s ease-out}
+.os-trend .os-timeline:not(.os-touch) .ft-chart-point:focus-visible .ft-chart-hit {stroke:var(--flow-net);stroke-width:2;stroke-dasharray:4 3}
+.os-trend .os-hair {pointer-events:none;stroke:#849ddc;stroke-width:1;opacity:0;stroke-dasharray:3 3}
+.os-trend .os-dot,#overview .os-trend .os-dot {fill:var(--trace);stroke:#fff;stroke-width:1.75;pointer-events:none}
+.os-trend .ft-chart-point.picked .os-hair,
+.os-trend .ft-chart-point[data-chart-active] .os-hair {opacity:1}
+.os-trend:has(.ft-chart-point[data-chart-active]) .picked:not([data-chart-active]) .os-hair {opacity:0}
+.os-trend .ft-chart-point:is([data-chart-active],.picked) .os-time,
+#overview .os-trend .ft-chart-point:is([data-chart-active],.picked) .os-time {fill:var(--flow-net);font-weight:700!important}
+.os-trend .ft-chart-point:is([data-chart-active],.picked) .os-dot,
+#overview .os-trend .ft-chart-point:is([data-chart-active],.picked) .os-dot {r:5px;stroke-width:2}
+.os-trend .ft-chart-point[data-chart-active] .ft-chart-hit {fill:rgb(32 77 225 / .06)}
+.os-keys,.os-trend-foot {display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.os-keys {margin:3px 0 7px}
+.os-trend-foot {justify-content:flex-end;margin-top:3px}
+html.ft-ui body.ft-app.ab-ready.ui-modern main .os-trend :is(button.os-inspect,button.os-series) {
+  display:inline-flex!important;align-items:center;justify-content:center;gap:7px;min-height:30px!important;
+  height:auto!important;width:auto!important;padding:4px 7px!important;font:550 12px/1.35 Inter,sans-serif!important;
+  color:var(--flow-ink)!important;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important;
+  border-radius:9px!important;white-space:normal!important;text-align:left!important;cursor:pointer
+}
+html.ft-ui body.ft-app.ab-ready.ui-modern main .os-trend button.os-inspect {
+  color:var(--flow-net)!important;background:#f0f4ff!important;padding-inline:10px!important;
+}
+html.ft-ui body.ft-app.ab-ready.ui-modern main .os-trend button.os-series[aria-pressed=false] {
+  color:var(--flow-muted)!important;text-decoration:line-through!important;border-color:var(--flow-rule)!important
+}
+html.ft-ui body.ft-app.ab-ready.ui-modern main .os-trend button.os-series:hover,
+html.ft-ui body.ft-app.ab-ready.ui-modern main .os-trend button.os-inspect:hover {background:#e8efff!important}
+.os-series i {display:block;border-radius:4px;height:4px;width:15px;background:var(--trace)}
+.os-series[aria-pressed=false] i {background:#b4bfd2}
+.os-series[data-hue=out] i,.os-series[data-hue=plan] i {background:linear-gradient(to right,var(--trace) 42%,transparent 42% 58%,var(--trace) 58%)}
+.os-trend button:focus-visible {outline:2px solid #204de1!important;outline-offset:2px}
+html.ft-ui body .ft-chart-tooltip {border:1px solid #dee5f4!important;box-shadow:0 10px 38px #152b6026!important;background:white!important;color:#334864!important;font-size:13px!important;font-variant-numeric:tabular-nums;padding:14px 16px!important;border-radius:14px!important}
+html.ft-ui body .ft-chart-tooltip strong {color:#142239!important;font-size:14px}
+#overview #dashboardVisuals .os-trend:has(details:not([open])) .os-trend-foot {float:right;margin-left:4px}
+#overview #dashboardVisuals .os-trend .ft-chart-data summary {padding-top:7px;color:var(--flow-muted);font-weight:520}
+#overview #dashboardVisuals .os-trend {display:flow-root}
+html.ft-ui body.ft-app.ab-ready.ui-modern #cashWorkspace #cashWorkspaceChart.os-trend {overflow:visible!important;max-height:none!important;padding:0!important}
+html.ft-ui body.ft-app.ab-ready.ui-modern #cashWorkspace .cash-workspace-analytics [hidden] {display:none!important}
+#cashWorkspace .os-trend .os-keys{margin:0 0 2px}
+#cashWorkspaceCount {max-width:100%;overflow-wrap:anywhere}
+#cashWorkspace .cash-workspace-types button[aria-pressed=true] {border-color:#b9ccfe!important;background:#dfe9ff!important;color:#123ebe!important}
+.os-report-chart {margin:10px 0 16px;border:1px solid #dfe6f3;border-radius:14px;padding:4px 14px;background:white}
+.os-report-chart>summary {padding:10px 0;cursor:pointer;font-size:14px;font-weight:600;color:#204de1}
+.os-report-chart[open]{padding-bottom:12px}
+.os-balance-title {margin:10px 0 4px;color:#17243a;font-size:15px;font-weight:630}
+@media(min-width:1000px){
+  #cashWorkspaceChart.os-trend .os-keys{padding-right:245px}
+  #cashWorkspaceChart.os-trend{position:relative}
+  #cashWorkspaceChart.os-trend .os-trend-foot{position:absolute;right:0;top:0;margin:0}
+}
+@media(max-width:700px){
+  html.ft-ui body.ft-app.ab-ready.ui-modern main .os-trend :is(button.os-inspect,button.os-series) {min-height:44px!important;padding-inline:5px!important}
+  .os-keys{gap:0 5px}
+  .os-series i{width:12px}
+  #overview #dashboardVisuals .os-trend:has(details:not([open])) .os-trend-foot {float:none;justify-content:start;margin-left:0}
+  #overview #dashboardVisuals .os-trend .ft-chart-data summary {min-height:44px;padding-top:12px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet-overlay .ui-sheet {padding:14px!important;gap:0!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet-overlay .ui-sheet-header {padding:0 0 10px!important;margin:0!important;border-bottom:1px solid #e0e6f0!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet-overlay .ui-sheet-body {padding:14px 3px!important;scroll-padding-block:16px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet-overlay .ui-sheet-footer {margin:0!important;padding:10px 0 max(0px,env(safe-area-inset-bottom))!important;border-top:1px solid #e0e6f0!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet-overlay .ui-sheet-close {width:44px!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet-overlay .ui-sheet .document-section {padding:12px!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern main .ft-page-filter-status {padding:8px 10px;font-size:13px;gap:5px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ft-page-filter-status span {overflow-wrap:anywhere;max-width:100%}
+  html.ft-ui body.ft-app.ab-ready.ui-modern #cashWorkspace :is(.cash-workspace-query input,.cash-workspace-query select,.cash-workspace-query .smart-combobox-input) {font-size:16px!important;min-height:44px!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-range {display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-range button {grid-column:span 2;width:100%!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-range label {grid-column:span 3;width:100%!important;min-width:0}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-range input {width:100%!important;min-width:0;padding:5px!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern :is(.tp-filter-status,.ft-page-filter-status) button {min-height:44px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .os-trend .os-trace,.os-trend .os-dot,.os-trend .os-hair {transition:opacity .15s ease-out,r .15s ease-out}
+ .os-trend .os-timeline svg {animation:os-chart-in .16s ease-out both}
+ @keyframes os-chart-in{from{opacity:.55}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.os-trend *{transition:none!important;animation:none!important}}
+
+
+/* Keep the timeline distinct from the cash calendar's scrollable matrix. */
+.calendar-workspace:has([data-cw-chart-host]:not([hidden])) > .os-balance-title {
+  margin:12px 0 0;padding:16px 16px 2px;background:white;border:1px solid #dfe6f3;border-bottom:0;border-radius:16px 16px 0 0
+}
+.calendar-workspace [data-cw-chart-host]:not([hidden]) {
+  margin-bottom:12px;background:white;border-bottom:1px solid #dfe6f3;border-radius:0 0 16px 16px;
+  box-shadow:inset 1px 0 #dfe6f3,inset -1px 0 #dfe6f3
+}
+.calendar-workspace [data-cw-chart-host] .os-keys {margin:0 10px 6px}
+.calendar-workspace [data-cw-chart-host] .os-trend-foot {padding:0 12px 10px}
+
+html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet .ui-sheet-footer[hidden] {display:none!important}
+html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet .ui-discard:not([hidden]) {
+  display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;
+  max-height:58dvh;overflow-y:auto;padding:14px!important;background:#f6f8fd!important;border:1px solid #dfe6f3!important
+}
+html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet .ui-discard #ui-discard-question {
+  flex:1 0 100%;font-weight:600;color:#17243a!important;margin:0 0 5px!important
+}
+html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet .ui-discard button {margin:0!important;flex:auto;justify-content:center}
+html.ft-ui body.ft-app.ab-ready.ui-modern #cashWorkspace #cashWorkspaceCount.os-invalid-range {
+  color:#a42626!important;font-size:13px!important;font-weight:550;line-height:1.45!important;margin-bottom:8px;
+  background:#fff1f1;padding:7px 10px;border-radius:8px
+}
+html.ft-ui body.ft-app.ab-ready.ui-modern #cashWorkspace .cash-workspace-query input[aria-invalid=true] {border-color:#b93636!important}
+@media (max-width:700px) {
+  html.ft-ui body.ft-app.ab-ready.ui-modern #cashWorkspace .cash-workspace-query:has([data-cash-range]:not([hidden])) {
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px
+  }
+  #cashWorkspace .cash-workspace-query:has([data-cash-range]:not([hidden])) > label:not([data-cash-range]) {grid-column:1/-1}
+  #cashWorkspace .cash-workspace-query > [data-cash-range] {min-width:0!important}
+  #cashWorkspace .cash-workspace-query > [data-cash-range] input {width:100%!important;min-width:0!important;padding-inline:5px!important}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-summary {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-summary>div {padding:10px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-summary>div:last-child {grid-column:1/-1}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-summary small {font-size:12px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .cw-summary strong {overflow-wrap:anywhere;letter-spacing:-.3px;font-size:16px}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .ui-sheet .ui-discard button {flex-basis:100%}
+  html.ft-ui body.ft-app.ab-ready.ui-modern .calendar-workspace [data-cw-chart-host] .os-keys {margin-left:7px}
+}
+
+html.ft-ui body #ftChartTooltip.os-tip {
+  gap:7px;min-width:min(266px,calc(100vw - 24px));max-width:min(380px,calc(100vw - 24px));
+  border-radius:15px!important;line-height:1.35;box-sizing:border-box
+}
+#ftChartTooltip.os-tip strong::first-letter {text-transform:uppercase}
+#ftChartTooltip.os-tip span[data-hue] {display:grid;align-items:baseline;grid-template-columns:7px 1fr auto;gap:6px;color:#51627a}
+#ftChartTooltip.os-tip span[data-hue]::before {content:'';width:7px;height:7px;background:#204de1;border-radius:50%}
+#ftChartTooltip.os-tip span[data-hue=in]::before {background:#00846c}
+#ftChartTooltip.os-tip span[data-hue=out]::before {background:#c14e45}
+#ftChartTooltip.os-tip span[data-hue=plan]::before {background:#7752c9}
+#ftChartTooltip.os-tip span[data-hue] b {color:#19273e;font-weight:650;max-width:180px;text-align:right}
+#ftChartTooltip.os-tip span:not([data-hue]) {padding-top:7px;border-top:1px solid #e0e6f0;font-size:12px}
+
+@media(max-width:359px){
+  #cashWorkspace .cash-workspace-query > [data-cash-range] {grid-column:1/-1}
+}

@@ -23,6 +23,7 @@
   const words=normalize(state.search).trim().split(/\s+/).filter(Boolean);
   const entries=error?[]:all.filter(entry=>{
    const row=entry.row;
+   if(state.excludedIds?.has(String(row._id||row.id)))return false;
    if(state.from&&entry.date<state.from||state.to&&entry.date>state.to||state.day&&entry.date!==state.day)return false;
    if(state.type&&state.type!=='all'&&row.type!==state.type||state.articleId&&entry.articleId!==state.articleId||state.walletId&&entry.walletId!==state.walletId&&(row.type!=='transfer'||row.toWalletId!==state.walletId)||state.partyId&&entry.partyId!==state.partyId||state.projectKey&&!entry.projects.includes(state.projectKey))return false;
    const haystack=normalize([entry.date,row.org,entry.wallet,entry.destination,entry.article,entry.party,...entry.projectNames,row.note,row.amount,entry.amount+' ₽',entry.amount.replace('.',',')+' ₽',{in:'Поступление',out:'Расход',transfer:'Перевод'}[row.type]].join(' '));
