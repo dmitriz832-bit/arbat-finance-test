@@ -6,24 +6,23 @@ body.ft-app.ab-ready.ui-modern>header{background:var(--ft-surface)!important;bac
 body.ft-app.ab-ready.ui-modern>header>div:first-child{margin:0!important;max-width:none!important;display:flex;align-items:center;gap:20px}
 body.ft-app.ab-ready.ui-modern>header b{display:flex;align-items:center;gap:10px;font-size:19px!important;color:var(--ft-primary)!important;letter-spacing:.01em!important;white-space:nowrap}
 body.ft-app.ab-ready.ui-modern>header small{font-size:12px!important;color:var(--ft-faint)!important}
-.ft-brand-mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:var(--ft-radius-control);background:var(--ft-primary);color:var(--ft-surface);font-size:12px;font-weight:500}
 body.ft-app.ab-ready.ui-modern .sidebar{background:var(--ft-surface)!important;border-right:1px solid var(--ft-line)!important;padding:16px 10px!important;box-shadow:none!important}
 body.ft-app.ab-ready.ui-modern #tabs{gap:5px!important;padding-top:6px}
-body.ft-app.ab-ready.ui-modern #tabs :is(.arbat-nav-main,.arbat-nav-sub){border:0!important;box-shadow:none!important;color:var(--ft-muted)!important;font-size:14px!important;font-weight:400!important;border-radius:var(--ft-radius-control)!important;background:transparent!important}
+body.ft-app.ab-ready.ui-modern #tabs :is(.arbat-nav-main,.arbat-nav-sub){border:0!important;box-shadow:none!important;color:var(--ft-muted)!important;font-size:14px!important;font-weight:520!important;border-radius:var(--ft-radius-control)!important;background:transparent!important}
 body.ft-app.ab-ready.ui-modern #tabs .arbat-nav-main{min-height:43px!important;padding:10px 12px!important}
 body.ft-app.ab-ready.ui-modern #tabs .arbat-nav-main.active-parent,body.ft-app.ab-ready.ui-modern #tabs .arbat-nav-sub.active{color:var(--ft-primary)!important;font-weight:500!important;background:var(--ft-primary-pale)!important}
 body.ft-app.ab-ready.ui-modern #tabs .arbat-nav-children{border:0!important;margin-left:16px!important;padding-left:12px!important}
 body.ft-app.ab-ready.ui-modern #tabs .arbat-nav-sub{min-height:36px!important;padding:8px 12px!important}
-body.ft-app.ab-ready.ui-modern #tabs .sicon{color:var(--ft-primary)!important}
+body.ft-app.ab-ready.ui-modern #tabs .sicon{color:inherit!important}
 body.ft-app.ab-ready.ui-modern .side-bottom{border-top:1px solid var(--ft-line)!important;color:var(--ft-muted)!important}
 body.ft-app.ab-ready.ui-modern #toggleSide{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ft-muted)!important}
 body.ft-app.ab-ready.ui-modern main.wrap{max-width:1760px!important;padding:24px 30px 40px!important}
 body.ft-app.ab-ready.ui-modern .ui-page-heading{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:20px!important}
 .ft-breadcrumb{flex:0 0 100%;font-size:12px;color:var(--ft-faint);line-height:1.2}
-body.ft-app.ab-ready.ui-modern .ui-page-heading #title{font-size:27px!important;font-weight:500!important;letter-spacing:-.025em!important;margin:0!important;flex:1}
+body.ft-app.ab-ready.ui-modern .ui-page-heading #title{font-size:30px!important;font-weight:700!important;letter-spacing:-.041em!important;margin:0!important;flex:1}
 body.ft-app.ab-ready.ui-modern .ui-page-heading>label{display:flex!important;flex-direction:row!important;align-items:center;gap:10px!important;width:auto!important;color:var(--ft-muted)!important;font-size:12px!important}
 body.ft-app.ab-ready.ui-modern :is(.card,.dashboard-panel,.ui-page-toolbar,.ux-detail){border:1px solid var(--ft-line)!important;border-radius:var(--ft-radius-card)!important;box-shadow:0 2px 4px rgba(var(--ft-primary-rgb),0.016)!important;background:var(--ft-surface)!important;padding:22px 24px!important;margin-bottom:18px!important}
-body.ft-app.ab-ready.ui-modern :is(.card,.dashboard-panel)>h2{font-size:17px!important;font-weight:500!important;margin-bottom:18px!important}
+body.ft-app.ab-ready.ui-modern :is(.card,.dashboard-panel)>h2{font-size:19px!important;font-weight:670!important;margin-bottom:18px!important}
 body.ft-app.ab-ready.ui-modern .ui-page-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px!important;padding:16px 20px!important}
 body.ft-app.ab-ready.ui-modern .ui-page-toolbar p{color:var(--ft-muted)!important;font-size:13px!important;margin:0!important}
 body.ft-app.ab-ready.ui-modern :is(.muted,.small,.ux-help,.ft-help){color:var(--ft-muted)!important;font-size:12px;line-height:1.55}
@@ -96,7 +95,7 @@ body.ft-app.ab-ready.ui-modern .ft-data-table{min-width:600px!important;width:10
 @media(max-width:650px){
  body.ft-app.ab-ready.ui-modern>header{padding:8px 12px!important;min-height:58px}
  body.ft-app.ab-ready.ui-modern>header>div:first-child{gap:8px!important}body.ft-app.ab-ready.ui-modern>header small{display:none!important}
- body.ft-app.ab-ready.ui-modern>header b{font-size:16px!important}.ft-brand-mark{width:28px;height:28px}
+ body.ft-app.ab-ready.ui-modern>header b{font-size:16px!important}
  body.ft-app.ab-ready.ui-modern main.wrap{padding:18px 12px calc(90px + env(safe-area-inset-bottom))!important}
  body.ft-app.ab-ready.ui-modern .ui-page-heading{gap:10px!important}.ft-breadcrumb{font-size:11px}
  body.ft-app.ab-ready.ui-modern .ui-page-heading #title{font-size:25px!important;flex-basis:100%}

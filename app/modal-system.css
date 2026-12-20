@@ -1,4 +1,4 @@
-/* One Fintablo surface for every modal family. Layout and open/close handlers remain
+/* One ARBAT OS surface for every modal family. Layout and open/close handlers remain
    with their owning modules. Important declarations replace important legacy themes. */
 body.ft-app :is(.modal-backdrop,.whdialog,.cw-overlay,.ui-sheet-overlay,.arbat-modal-backdrop,.arbat-delete-alert,#ab-profile-overlay) {
   box-sizing:border-box!important;
@@ -46,7 +46,7 @@ body.ft-app .bank-review-overlay>.modal {width:min(1100px,100%)!important}
 body.ft-app :is(dialog,.modal,.whmodal,.cw-dialog,.ui-sheet,.arbat-modal,.arbat-delete-dialog,#ab-profile-window) :is(h2,h3,.ft-popup-title) {
   color:var(--ft-text,#333)!important;
   font-family:var(--ft-font,"Source Sans Pro",sans-serif)!important;
-  font-weight:500!important;
+  font-weight:670!important;
   letter-spacing:normal!important;
   text-transform:none!important;
   overflow-wrap:anywhere;
@@ -110,8 +110,8 @@ body.ft-app :is(dialog,.modal,.whmodal,.cw-dialog,.ui-sheet,.arbat-modal,#ab-pro
   width:100%!important;
   min-width:0!important;
   max-width:100%!important;
-  min-height:34px!important;
-  height:34px!important;
+  min-height:42px!important;
+  height:42px!important;
   padding:6px 12px!important;
   border:1px solid var(--ft-control-border,#e5e5e5)!important;
   border-radius:var(--ft-radius-control,5px)!important;
@@ -132,7 +132,7 @@ body.ft-app .tp-columns label {display:flex!important;flex-direction:row!importa
 body.ft-app :is(dialog,.modal,.whmodal,.cw-dialog,.ui-sheet,.arbat-modal,.arbat-delete-dialog,#ab-profile-window) button {
   min-width:0;
   max-width:100%;
-  min-height:37px!important;
+  min-height:42px!important;
   padding:7px 15px!important;
   border:1px solid var(--ft-border,#e5e5e5)!important;
   border-radius:var(--ft-radius-control,5px)!important;

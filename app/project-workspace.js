@@ -6,14 +6,7 @@
  const money=value=>{if(value==null)return 'Требует сверки';const [whole,fraction]=core.rubles(value<0n?-value:value).split('.');return (value<0n?'-':'')+new Intl.NumberFormat('ru-RU').format(BigInt(whole))+','+fraction+' ₽'};
  const number=value=>value==null?'':core.rubles(value);
  document.body.classList.add('ft-app');
- const header=document.querySelector('body>header'),brand=header?.querySelector('b');
- if(brand){brand.textContent='ARBAT FINANCE';const mark=document.createElement('span');mark.className='ft-brand-mark';mark.setAttribute('aria-hidden','true');mark.textContent='AF';brand.prepend(mark)}
- const heading=document.querySelector('.ui-page-heading');if(heading){const crumb=document.createElement('div');crumb.className='ft-breadcrumb';crumb.textContent='Управленческий учёт';heading.prepend(crumb)}
  const mainNav=$('tabs');mainNav?.setAttribute('aria-label','Разделы системы');
- for(const [key,label] of [['finance','Деньги'],['deals','Сделки'],['labor','Зарплаты']]){
-  const b=mainNav?.querySelector('[data-parent="'+key+'"]');if(b){b.querySelector('.slabel').textContent=label;b.setAttribute('aria-label',label);b.title=label}
- }
- const overviewLabel=mainNav?.querySelector('[data-parent="overview"] .slabel');if(overviewLabel)overviewLabel.textContent='Сводка';
  // Context tabs make related operational screens discoverable without repeated menu searches.
  const contexts={cash:[['cash','Операции'],['calendar','Платёжный календарь']],calendar:[['cash','Операции'],['calendar','Платёжный календарь']],deals:[['deals','Учёт сделок'],['realizations','Реализации']],realizations:[['deals','Учёт сделок'],['realizations','Реализации']],expenses:[['expenses:project','По проектам'],['expenses:general','Общие расходы']],costs:[['expenses:project','По проектам'],['expenses:general','Общие расходы']]};
  for(const [sectionId,tabs] of Object.entries(contexts)){const section=$(sectionId);if(!section)continue;const nav=document.createElement('div');nav.className='ft-context-tabs';nav.setAttribute('aria-label','Связанные разделы');for(const [route,label] of tabs){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.ftRoute=route;b.onclick=()=>window.arbatNavigate(route);nav.append(b)}section.prepend(nav)}

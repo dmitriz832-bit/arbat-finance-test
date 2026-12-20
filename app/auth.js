@@ -12,7 +12,7 @@
   logoutButton.textContent='Выйти';
   logoutButton.hidden=true;
   logoutButton.onclick=async()=>{
-    if(!await window.ArbatPopup.confirm('Выйти из ARBAT FINANCE?'))return;
+    if(!await window.ArbatPopup.confirm('Выйти из ARBAT OS?'))return;
     logoutButton.disabled=true;
     try{if(session?.access_token)await call('/auth/v1/logout',{})}catch(e){}
     finally{
@@ -30,8 +30,8 @@
   gate.id='ab-auth';
   gate.innerHTML=`
     <div class="card">
-      <h2>ARBAT FINANCE</h2>
-      <p id="ab-message">Войдите в рабочую систему</p>
+      <h2 class="os-brand"><img src="./mark.svg" width="36" height="36" alt=""> <span>ARBAT <strong>OS</strong></span></h2>
+      <p id="ab-message" role="status">Войдите в рабочую систему</p>
       <form id="ab-form" data-ui-labels="1" autocomplete="on">
         <label for="ab-email">Электронная почта</label>
         <input id="ab-email" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Почта сотрудника" required>
@@ -42,7 +42,7 @@
         <button type="submit" id="ab-submit">Войти</button>
         <button type="button" id="ab-password-link" class="ab-secondary">Забыли пароль?</button>
         <button type="button" id="ab-login-instead" class="ab-secondary" hidden>У меня уже есть пароль</button>
-        <p id="ab-auth-help" class="ab-auth-help" hidden></p>
+        <p role="status" id="ab-auth-help" class="ab-auth-help" hidden></p>
       </form>
     </div>`;
   document.body.append(gate);
@@ -80,7 +80,7 @@
   if(session){
     f.hidden=true;
     gate.classList.add('ab-checking');
-    message.textContent='Загружаем ARBAT FINANCE…';
+    message.textContent='Загружаем ARBAT OS…';
   }
   window.abMessage=x=>{message.textContent=x};
 

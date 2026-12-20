@@ -4,7 +4,7 @@ const {chromium,webkit}=require('playwright'),root=path.resolve(__dirname,'..');
 test('dashboard period dialog and personal wallet order work in the actual application',async()=>{
  const server=http.createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),file=path.resolve(root,'.'+(u.pathname.endsWith('/')?u.pathname+'index.html':u.pathname));if(!file.startsWith(root+path.sep))throw Error();res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(file))}catch{res.writeHead(404);res.end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
- try{for(const engine of [chromium,webkit]){const browser=await engine.launch();try{for(const width of [390,768,1440,1870]){
+ try{for(const engine of process.env.ARBAT_BROWSER==='chromium'?[chromium]:[chromium,webkit]){const browser=await engine.launch();try{for(const width of [390,768,1440,1870]){
   const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
   await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();if(u.pathname==='/app/auth.js')return r.fulfill({contentType:'text/javascript',body:'document.body.classList.add("ab-ready")'});if(['/app/sync.js','/app/profile.js'].includes(u.pathname))return r.fulfill({body:''});return r.continue()});
@@ -17,7 +17,7 @@ test('dashboard period dialog and personal wallet order work in the actual appli
   await page.goto(origin+'/app/');
   await page.locator('#dashboardKpis .ux-value').first().waitFor({state:'visible'});
   const type=await page.evaluate(()=>({title:getComputedStyle(document.querySelector('#title')).fontWeight,body:getComputedStyle(document.body).fontWeight,kpi:getComputedStyle(document.querySelector('#dashboardKpis .dashboard-kpi .ux-value')).fontWeight,button:getComputedStyle(document.querySelector('#uxPeriodTrigger')).fontWeight}));
-  assert.deepEqual(type,{title:'500',body:'400',kpi:'500',button:'400'},'typography follows Source Sans regular controls and medium headings/amounts');
+  assert.deepEqual(type,{title:'700',body:'400',kpi:'665',button:'570'},'Inter hierarchy distinguishes titles, amounts, controls and regular text');
   await fs.mkdir(path.join(root,'test-results'),{recursive:true});
   // Disable only animation for deterministic geometry; retain all production sizing rules.
   await page.addStyleTag({content:'#layout{transition:none!important}'});

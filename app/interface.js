@@ -88,7 +88,11 @@
   warehouse.classList.add('ui-warehouse-ready');for(const card of warehouse.querySelectorAll(':scope > .card'))card.classList.remove('ui-warehouse-visible');intro.classList.add('ui-warehouse-visible','ui-warehouse-toolbar','ui-page-toolbar');const actions=intro.querySelector('.whbar');if(actions){actions.classList.add('ui-toolbar-actions');for(const b of intro.querySelectorAll(':scope > button'))actions.append(b);}intro.querySelector('h2')?.remove();for(const b of intro.querySelectorAll('button'))b.textContent=b.textContent.replace(/^\+\s*/, '');for(const [,label,nodes] of groups)for(const n of nodes.filter(Boolean))n.classList.add('ui-warehouse-visible');let tabs=warehouse.querySelector(':scope > .ui-segments');if(tabs&&warehouseMode!==mode){tabs.remove();tabs=null}if(!tabs&&groups.length>1)segments(warehouse,groups.map(([v,label,nodes])=>[v,label,nodes.filter(Boolean)]),'warehouse-'+mode);warehouseMode=mode;
  }
  const names={overview:'Обзор бизнеса',cash:'Движение денег',calendar:'Платёжный календарь',deals:'Сделки и проекты',expenses:'Расходы проектов',costs:'Общие расходы',realizations:'Реализации',work:'Производство',labor:'Сотрудники',settings:'Настройки'};
- function sync(){const section=document.querySelector('main > section.active');if(!section)return;let route='';try{route=sessionStorage.getItem('arbat-last-route')}catch{}const desired=({'materials:receipt':'Поступления на склад','materials:movement':'Материалы и комплектация','materials:catalog':'Остатки и номенклатура'})[route]||names[section.id];if(desired&&title.textContent!==desired)title.textContent=desired;warehouseViews();}new MutationObserver(sync).observe(title,{childList:true});sync();
+ function sync(){const section=document.querySelector('main > section.active');if(!section)return;let route='';try{route=sessionStorage.getItem('arbat-last-route')}catch{}const desired=({'materials:receipt':'Поступления на склад','materials:movement':'Материалы и комплектация','materials:catalog':'Остатки и номенклатура'})[route]||names[section.id];if(desired&&title.textContent!==desired)title.textContent=desired;
+  const crumb=$('os-section');
+  const current=document.querySelector('#tabs .active-parent .slabel')?.textContent||title.textContent;
+  if(crumb&&crumb.textContent!==current)crumb.textContent=current;
+  warehouseViews();}new MutationObserver(sync).observe(title,{childList:true});sync();
  const stockActions=()=>{let d;try{d=JSON.parse(localStorage.getItem('arbat-warehouse-v1')||'{}')}catch{return}const project=$('psDeal')?.value,crew=$('psCrew')?.value;const planned=(d.plans||[]).some(p=>p.dealId===project&&p.lines?.length);if($('psIssue'))$('psIssue').disabled=!project||!crew||!planned;if($('psClose'))$('psClose').disabled=!(d.projectIssues||[]).some(x=>x.dealId===project&&x.crewId===crew&&!x.closed);};if($('psIssues'))new MutationObserver(stockActions).observe($('psIssues'),{childList:true});$('psDeal')?.addEventListener('change',stockActions);$('psCrew')?.addEventListener('change',stockActions);window.addEventListener('arbat-warehouse-changed',stockActions);stockActions();
  const watched=new WeakSet();let previousLegacy=null,previousFocus=null;
  const legacyState=()=>{const top=topLegacy();document.body.classList.toggle('ui-modal-open',Boolean(top));if(top&&top!==previousLegacy){previousFocus=document.activeElement;const dialog=top.querySelector('.modal,.whmodal,.cw-dialog,#ab-profile-window');if(dialog){dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');const heading=dialog.querySelector('h2');if(heading){heading.id||='ui-legacy-heading-'+Math.random().toString(36).slice(2);dialog.setAttribute('aria-labelledby',heading.id);}}if(top.id==='ab-profile-overlay'){const tabs=$('ab-profile-tabs');tabs?.setAttribute('role','tablist');const selected=$('ab-profile-subtitle')?.textContent.includes('Администратор')?1:0;[...tabs.children].forEach((b,i)=>{b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===selected))});}if(dialog){dialog.tabIndex=-1;dialog.focus({preventScroll:true});}}else if(!top&&previousLegacy&&previousFocus?.isConnected)previousFocus.focus({preventScroll:true});previousLegacy=top;};
@@ -119,12 +123,16 @@
  }
  let colorFrame=0;const scheduleColors=()=>{if(colorFrame)return;colorFrame=requestAnimationFrame(()=>{colorFrame=0;semanticColors();});};new MutationObserver(scheduleColors).observe(document.querySelector('main'),{childList:true,subtree:true});scheduleColors();
  const layout=$('layout'),sidebar=$('sidebar'),sideToggle=$('toggleSide'),headerInner=header.querySelector(':scope > div');
- const navToggle=document.createElement('button');navToggle.id='ui-nav-toggle';navToggle.type='button';navToggle.setAttribute('aria-controls','sidebar');navToggle.setAttribute('aria-label','Открыть меню');navToggle.innerHTML='<span aria-hidden="true">☰</span><span>Меню</span>';headerInner.append(navToggle);
+ const navToggle=document.createElement('button');navToggle.id='ui-nav-toggle';navToggle.type='button';navToggle.setAttribute('aria-controls','sidebar');navToggle.setAttribute('aria-label','Открыть меню');navToggle.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>';headerInner.append(navToggle);
  const navBackdrop=document.createElement('button');navBackdrop.id='ui-nav-backdrop';navBackdrop.type='button';navBackdrop.tabIndex=-1;navBackdrop.setAttribute('aria-label','Закрыть меню');document.body.append(navBackdrop);
  const compactNav=()=>matchMedia('(max-width:1100px)').matches;
  function setNav(open,focus=true){
   if(!compactNav())open=false;
   layout.classList.toggle('mobile-open',open);document.body.classList.toggle('ui-nav-open',open);navToggle.setAttribute('aria-expanded',String(open));navToggle.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');
+  const toggleLabel=compactNav()?'Закрыть меню':'Свернуть или развернуть меню';
+  sideToggle.setAttribute('aria-label',toggleLabel);
+  if(compactNav()){sideToggle.removeAttribute('title');delete sideToggle.dataset.ftTooltip;}
+  else sideToggle.dataset.ftTooltip=toggleLabel;
   sidebar.setAttribute('aria-hidden',String(compactNav()&&!open));
   if(open&&focus)requestAnimationFrame(()=>sideToggle.focus({preventScroll:true}));else if(!open&&focus&&compactNav())navToggle.focus({preventScroll:true});
  }
@@ -159,10 +167,10 @@
  /* iPhone tab bar: four frequent workflows plus the complete navigation drawer. */
  const mobileTabs=document.createElement('nav');mobileTabs.className='ui-mobile-tabs';mobileTabs.setAttribute('aria-label','Основная навигация');
  const mobileItems=[
-  ['overview','Главная','<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'],
-  ['deals','Сделки','<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/>'],
-  ['cash','Деньги','<path d="M12 2v20m5-16c-1.5-1.4-4-2-6-2-3 0-5 1.3-5 3.5 0 5.5 12 1 12 7 0 2.4-2.6 4-6 4-2.7 0-5-1-6.5-2.5"/>'],
-  ['work','Работы','<path d="M4 8h16M4 16h16M8 4v16m8-16v16"/>'],
+  ['overview','Сводка','<rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" />'],
+  ['deals','Сделки','<path d="M12 12h.01" /><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /><path d="M22 13a18.15 18.15 0 0 1-20 0" /><rect width="20" height="14" x="2" y="6" rx="2" />'],
+  ['cash','Деньги','<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />'],
+  ['work','Работы','<path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5" /><path d="M14 6a6 6 0 0 1 6 6v3" /><path d="M4 15v-3a6 6 0 0 1 6-6" /><rect x="2" y="15" width="20" height="4" rx="1" />'],
   ['menu','Ещё','<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>']
  ];
  for(const [route,label,icon] of mobileItems){const b=document.createElement('button');b.type='button';b.dataset.mobileRoute=route;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg><span>'+label+'</span>';b.onclick=()=>route==='menu'?setNav(true):window.arbatNavigate?.(route);mobileTabs.append(b)}

@@ -1,0 +1,66 @@
+/* ARBAT OS · common assets for the app, sign-in, and standalone tools */
+@font-face {
+  font-family: Inter;
+  src: url('./fonts/Inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --os-accent: #204de1;
+  --os-ink: #17243a;
+  --os-sub: #57677d;
+  --os-canvas: #f4f6fa;
+  --os-line: #e0e6f0;
+  --os-control: #cbd6ef;
+  --os-selected: #edf3ff;
+  --os-font: Inter, Arial, sans-serif;
+}
+.os-brand {
+  display: inline-flex;
+  align-items: center;
+  font: 760 22px/1.2 var(--os-font);
+  letter-spacing: -.041em;
+  color: #111f39;
+  white-space: nowrap;
+  gap: 11px;
+}
+.os-brand img { display: block; flex: none; }
+.os-brand strong { font-weight: 705; color: var(--os-accent); }
+.os-utility {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 18px;
+  box-sizing: border-box;
+  background: var(--os-canvas);
+  color: var(--os-ink);
+  font: 400 14px/1.55 var(--os-font);
+  display: grid;
+  place-items: center;
+}
+.os-utility main {
+  width: min(100%, 520px);
+  min-width: 0;
+  padding: clamp(20px,5vw,36px);
+  border: 1px solid var(--os-line);
+  border-radius: 20px;
+  box-sizing: border-box;
+  background: #fff;
+}
+.os-utility .os-brand { margin: 0 0 12px; }
+.os-utility :is(input,button,a) {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  border-radius: 11px;
+  border: 1px solid var(--os-control);
+  padding: 11px 16px;
+  color: var(--os-accent);
+  background: white;
+}
+.os-utility :is(a,button) { cursor:pointer; font-weight:600; text-decoration:none; }
+.os-utility :is(a,#restore) { background:var(--os-accent); color:white; border:0; }
+.os-utility button:disabled { opacity:.55; cursor:default; }
+.os-utility #status { white-space:pre-wrap; overflow-wrap:anywhere; }
+.os-utility .ok { color:#00694e; font-weight:600; }

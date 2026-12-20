@@ -12,7 +12,7 @@ function fixture(){
 test('recovery controls are visible with actual application CSS and survive reload without fetching cloud state',{timeout:120000},async()=>{
  const server=http.createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://localhost').pathname,file=path.resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));if(!file.startsWith(root+path.sep))throw Error('Invalid path');res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':'text/html');res.end(await fs.readFile(file))}catch{res.writeHead(404);res.end()}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const origin='http://127.0.0.1:'+server.address().port;
- try{for(const engine of [chromium,webkit]){
+ try{for(const engine of process.env.ARBAT_BROWSER==='chromium'?[chromium]:[chromium,webkit]){
   const browser=await engine.launch({headless:true});
   try{for(const width of [390,1440]){
    const context=await browser.newContext({viewport:{width,height:932},reducedMotion:'reduce',acceptDownloads:true}),page=await context.newPage(),errors=[],remote=[];page.setDefaultTimeout(10000);page.on('pageerror',error=>errors.push(error.stack||error.message));
@@ -22,7 +22,7 @@ test('recovery controls are visible with actual application CSS and survive relo
      if(url.pathname==='/app/profile.js')return route.fulfill({contentType:'text/javascript',body:'/* profile UI irrelevant to isolated sync recovery */'});
      if(url.pathname==='/app/auth.js')return route.fulfill({contentType:'text/javascript',body:`
       window.abIdentity={user_id:${JSON.stringify(owner)},email:'recovery@example.test',role:'admin',full_name:'Тест восстановления'};
-      const gate=document.createElement('div');gate.id='ab-auth';gate.innerHTML='<div class="card"><h2>ARBAT FINANCE</h2><p id="ab-message"></p><form id="ab-form"></form></div>';document.body.append(gate);
+      const gate=document.createElement('div');gate.id='ab-auth';gate.innerHTML='<div class="card"><h2>ARBAT OS</h2><p id="ab-message"></p><form id="ab-form"></form></div>';document.body.append(gate);
       const logout=document.createElement('button');logout.id='ab-logout';logout.textContent='Выйти';logout.hidden=true;document.body.append(logout);
       // Loading a same-origin static diagnostics config is not a cloud-state request.
       const originalFetch=window.fetch.bind(window);

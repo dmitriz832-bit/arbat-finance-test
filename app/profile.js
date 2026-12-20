@@ -20,7 +20,7 @@
 
   const button=document.createElement('button');
   button.id='ab-profile-open';button.type='button';button.className='arbat-nav-main';button.hidden=true;
-  button.innerHTML='<span class="sicon">👤</span><span class="slabel">Мой профиль</span>';button.title='Мой профиль';
+  button.innerHTML='<span class="sicon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg></span><span class="slabel">Мой профиль</span>';button.title='Мой профиль';
   const group=document.createElement('div');group.className='arbat-nav-group';group.dataset.group='profile';group.append(button);
   const nav=document.getElementById('tabs');
   if(nav){const settings=nav.querySelector('[data-group="settings"]');if(settings)settings.after(group);else nav.append(group)}else document.body.append(button);
@@ -99,7 +99,7 @@
       };
       content.querySelectorAll('[data-person]').forEach(element=>element.onclick=()=>{const user=staff[Number(element.dataset.person)];personCard(user.employee_id,user.email)});
       content.querySelectorAll('[data-user]').forEach(element=>element.onclick=async()=>{const actor=identity,user=staff[Number(element.dataset.user)];if(!await window.ArbatPopup.confirm((user.enabled?'Заблокировать ':'Разблокировать ')+(user.full_name||user.email)+'?'))return;if(identity!==actor||actor?.role!=='admin'||!element.isConnected)return;element.disabled=true;try{await setStaffEnabled(user);await admin()}catch(error){alert(error.message);element.disabled=false}});
-      content.querySelectorAll('[data-remove]').forEach(element=>element.onclick=async()=>{const actor=identity,target=staff[Number(element.dataset.remove)];if(String(target.email).toLowerCase()===String(identity.email).toLowerCase()){alert('Нельзя удалить собственный доступ');return}if(!await window.ArbatPopup.confirm('Удалить доступ «'+(target.full_name||target.email)+'» к ARBAT FINANCE? Вход будет заблокирован. Учётная запись, журнал, кадровые и финансовые данные сохранятся. Администратор сможет восстановить доступ кнопкой «Разблокировать».'))return;if(identity!==actor||actor?.role!=='admin'||!element.isConnected)return;element.disabled=true;try{await request('admin-invite-staff',{action:'remove',email:target.email},'functions/v1/');await admin();alert('Доступ заблокирован. Для восстановления используйте кнопку «Разблокировать» в строке сотрудника.')}catch(error){alert('Не удалось удалить доступ: '+error.message);element.disabled=false}});
+      content.querySelectorAll('[data-remove]').forEach(element=>element.onclick=async()=>{const actor=identity,target=staff[Number(element.dataset.remove)];if(String(target.email).toLowerCase()===String(identity.email).toLowerCase()){alert('Нельзя удалить собственный доступ');return}if(!await window.ArbatPopup.confirm('Удалить доступ «'+(target.full_name||target.email)+'» к ARBAT OS? Вход будет заблокирован. Учётная запись, журнал, кадровые и финансовые данные сохранятся. Администратор сможет восстановить доступ кнопкой «Разблокировать».'))return;if(identity!==actor||actor?.role!=='admin'||!element.isConnected)return;element.disabled=true;try{await request('admin-invite-staff',{action:'remove',email:target.email},'functions/v1/');await admin();alert('Доступ заблокирован. Для восстановления используйте кнопку «Разблокировать» в строке сотрудника.')}catch(error){alert('Не удалось удалить доступ: '+error.message);element.disabled=false}});
       content.querySelectorAll('[data-reset]').forEach(element=>element.onclick=async()=>{const actor=identity,user=staff[Number(element.dataset.reset)];if(!await window.ArbatPopup.confirm('Отправить '+(user.full_name||user.email)+' персональную ссылку для установки пароля?'))return;if(identity!==actor||actor?.role!=='admin'||!element.isConnected)return;element.disabled=true;try{const result=await request('admin-invite-staff',{email:user.email,role:user.role,employee_id:user.employee_id,full_name:user.full_name||user.email},'functions/v1/');if(!result.invited)await sendPasswordLink(user.email);alert(result.invited?'Приглашение отправлено на '+user.email:'Ссылка восстановления запрошена для '+user.email);await admin()}catch(error){alert('Не удалось отправить приглашение: '+error.message);element.disabled=false}});
       content.querySelectorAll('[data-role]').forEach(element=>element.onchange=async()=>{const actor=identity,user=staff[Number(element.dataset.role)],nextRole=element.value;if(!await window.ArbatPopup.confirm('Изменить роль '+(user.full_name||user.email)+' на «'+roleName(nextRole)+'»?')){element.value=user.role;return}if(identity!==actor||actor?.role!=='admin'||!element.isConnected)return;element.disabled=true;try{await request('rpc/admin_set_staff',{p_email:user.email,p_enabled:user.enabled,p_role:nextRole});await admin()}catch(error){alert(error.message);element.value=user.role;element.disabled=false}});
     }catch(error){content.textContent='Ошибка: '+error.message}
@@ -123,5 +123,12 @@
     if(identity.role==='admin'){tab('Доступ сотрудников',admin);tab('Журнал активности',activity);admin()}else salary();
   }
   button.addEventListener('click',event=>{event.preventDefault();open()});
-  window.abProfileReady=value=>{identity=value;window.abIdentity=value;button.hidden=false;const logout=document.getElementById('ab-logout');if(logout&&logout.parentNode!==logoutArea)logoutArea.append(logout)};
+  const account=document.getElementById('os-account');
+  if(account)account.addEventListener('click',open);
+  window.abProfileReady=value=>{
+    if(account){
+      account.querySelector('span').textContent=value?.full_name||'Мой профиль';
+      account.hidden=!value;
+    }
+    identity=value;window.abIdentity=value;button.hidden=false;const logout=document.getElementById('ab-logout');if(logout&&logout.parentNode!==logoutArea)logoutArea.append(logout)};
 })();

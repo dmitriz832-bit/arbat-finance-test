@@ -18,8 +18,7 @@
       const form=root.getElementById?root.getElementById(id):document.getElementById(id);if(!form)continue;
       for(const select of form.querySelectorAll('select:not([multiple])')){
         if(!select.options.length||[...select.options].some(option=>option.value===''))continue;
-        const label=select.closest('label')?.childNodes[0]?.textContent?.trim()||'значение';
-        select.prepend(new Option('Выберите '+label.toLocaleLowerCase('ru-RU'),'',true,true));select.value='';select.required=true;
+        select.prepend(new Option('Выберите из списка','',true,true));select.value='';select.required=true;
       }
     }
   }
