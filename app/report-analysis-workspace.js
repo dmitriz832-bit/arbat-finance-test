@@ -39,8 +39,9 @@
  graph.append(caption,plot);host.before(graph);
  graph.addEventListener('toggle',trend);
  function trend(){
-  graph.hidden=!view||!view.sourceCount;
-  if(graph.hidden){window.ArbatTrends.clear(plot);return}
+  // Keep the table and document links usable when the optional plot is unavailable.
+  graph.hidden=!view||!view.sourceCount||!window.ArbatTrends;
+  if(graph.hidden){window.ArbatTrends?.clear(plot);return}
   const cash=view.kind==='cash',metric=cash?'net':'result';
   caption.textContent=cash?'Динамика денежного потока':'Динамика результата';
   if(!graph.open)return;
@@ -86,7 +87,7 @@
  }
  function queue(){dirty=true;controls();if(!active())return;host.setAttribute('aria-busy','true');if(!pending)pending=requestAnimationFrame(refresh)}
  function exportCsv(){if(!view)return;const url=URL.createObjectURL(new Blob([model.csv(view,core)],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='ARBAT_'+view.kind+'_'+state.from+'_'+state.to+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
- function openSources(button){const row=view?.rows.find(x=>x.id===button.dataset.raRow);if(!row)return;const index=button.dataset.raColumn,column=index==='total'?null:view.columns[Number(index)];detail={scope:{...view.scope},rowId:row.id,label:row.label,column:index,columnId:column?.id,from:column?.from||state.from,to:column?.to||state.to,trigger:button};panel.hidden=false;refreshSources();$('raSourceTitle').focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'auto'})}
+ function openSources(button){const row=view?.rows.find(x=>x.id===button.dataset.raRow);if(!row)return;const index=button.dataset.raColumn,column=index==='total'?null:view.columns[Number(index)];detail={scope:{...view.scope},rowId:row.id,label:row.label,column:index,columnId:column?.id,from:column?.from||state.from,to:column?.to||state.to,trigger:button};panel.hidden=false;refreshSources();$('raSourceTitle').focus({preventScroll:true});panel.scrollIntoView({block:'nearest',behavior:'instant'})}
  function sourceScopeKey(scope){return JSON.stringify([scope?.kind,scope?.org||'',scope?.from,scope?.to,scope?.granularity,scope?.groupBy,scope?.groupFilter||'',scope?.search||'',!!scope?.hideZero,!!scope?.hideTransfers])}
  $('raSourceBack').onclick=()=>{const saved=detail;detail=null;panel.hidden=true;const sameScope=saved&&view&&sourceScopeKey(saved.scope)===sourceScopeKey(view.scope),current=sameScope?[...host.querySelectorAll('[data-ra-row][data-ra-column]')].find(button=>button.dataset.raRow===saved.rowId&&button.dataset.raColumn===saved.column):null;if(sameScope&&saved.chartTrigger?.isConnected)saved.chartTrigger.focus();else if(current)current.focus({preventScroll:true});else{const heading=$('reportHeading')||host;heading.tabIndex=-1;heading.focus()}};
  host.addEventListener('click',event=>{const cell=event.target.closest('[data-ra-column]');if(cell){openSources(cell);return}const button=event.target.closest('[data-ra-move]');if(!button||!view)return;const position=view.rows.findIndex(x=>x.id===button.dataset.raOrderId);let first=position,last=position;while(first>0&&view.rows[first-1].groupKey)first--;while(last+1<view.rows.length&&view.rows[last+1].groupKey)last++;const movable=view.rows.slice(first,last+1),index=position-first,next=index+Number(button.dataset.raMove);if(next<0||next>=movable.length)return;[movable[index],movable[next]]=[movable[next],movable[index]];const ids=view.rows.filter(x=>x.groupKey).map(x=>x.id),members=new Set(movable.map(x=>x.id));let cursor=0;state.orders[kind()+':'+state.groupBy]=ids.map(id=>members.has(id)?movable[cursor++].id:id);persist();refresh()});

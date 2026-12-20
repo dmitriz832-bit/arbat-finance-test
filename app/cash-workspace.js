@@ -78,8 +78,14 @@
   $('cashWorkspaceScope').textContent=(org||'Все организации')+' · '+(error?'Проверьте выбранные даты':bounds.from?bounds.from+' — '+bounds.to:'За всё время')+(state.projectKey?' · По сделке показаны полные суммы операций, включая распределённые.':'');
   $('cashWorkspaceCount').classList.toggle('os-invalid-range',!!view.error);
   const status=$('cashWorkspaceCount').parentElement;
-  const after=root.querySelector(view.error?'.cash-workspace-query':'.cash-workspace-filterline');
-  if(after.nextElementSibling!==status)after.after(status);
+  // Keep the result count with the filters. Only a date error needs its own row.
+  if(view.error){
+   const queryBar=root.querySelector('.cash-workspace-query');
+   if(queryBar.nextElementSibling!==status)queryBar.after(status);
+  }else{
+   const filterBar=root.querySelector('.cash-workspace-filterline');
+   if(status.parentElement!==filterBar)filterBar.append(status);
+  }
   for(const id of ['cashPeriodFrom','cashPeriodTo','cashPeriodReference']){
    const input=$(id);
    if(view.error&&!input.closest('[hidden]')){

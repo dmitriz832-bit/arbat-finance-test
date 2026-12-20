@@ -399,9 +399,10 @@ html.ft-ui body.ft-app #reports .report-toolbar p {margin:0 !important;}
 }
 /* Keep the first cash entries in view alongside the expanded chart. */
 @media(min-width:1101px) {
-  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap:has(> #cash.active) {padding-top:18px !important;}
-  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap:has(> #cash.active) .ui-page-heading {margin-bottom:14px !important;}
-  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap #cash .ft-context-tabs {margin-bottom:12px !important;}
+  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap:has(> #cash.active) {padding-top:14px !important;}
+  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap:has(> #cash.active) .ui-page-heading {margin-bottom:10px !important;}
+  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap:has(> #cash.active) .ft-page-filter-status {margin-bottom:8px;}
+  html.ft-ui body.ft-app.ab-ready.ui-modern main.wrap #cash .ft-context-tabs {margin-bottom:8px !important;}
 }
 @media(min-width:701px) {
   html.ft-ui body.ft-app.ab-ready.ui-modern .ft-page-filter-status {padding:6px 10px;margin-bottom:12px;gap:8px;}

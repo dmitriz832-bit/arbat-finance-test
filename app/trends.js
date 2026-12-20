@@ -46,10 +46,20 @@
     module.exports = {axis};
     return;
   }
+  // A redraw can change the height of the observed element and its ancestors.
+  // Coalesce width changes and write only after observer delivery has finished.
+  const pending = new WeakSet();
   const resize = new ResizeObserver(entries => {
     for (const {target, contentRect} of entries) {
-      const current = views.get(target);
-      if (current && contentRect.width > 0 && current.width !== Math.round(contentRect.width)) paint(target, current);
+      if (!contentRect.width || pending.has(target)) continue;
+      pending.add(target);
+      requestAnimationFrame(() => {
+        pending.delete(target);
+        const current = views.get(target);
+        if (!current || !target.isConnected) return;
+        const width = Math.round(target.getBoundingClientRect().width);
+        if (width > 0 && current.width !== width) paint(target, current);
+      });
     }
   });
   function clear(host) {
