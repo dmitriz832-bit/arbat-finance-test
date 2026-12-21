@@ -1,0 +1,18 @@
+include: []
+exclude:
+  - .env.example
+  - .github
+  - .gitignore
+  - PROJECT_HANDOFF.md
+  - acceptance
+  - app
+  - auth.css
+  - design
+  - docs
+  - e2e
+  - index.html
+  - package-lock.json
+  - package.json
+  - scripts
+  - supabase
+  - tests
